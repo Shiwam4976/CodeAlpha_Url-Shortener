@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart URL Shortener</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Smart URL Shortener</h1>
+        <form id="shortenForm">
+            <input type="url" id="longUrl" placeholder="Enter long URL (e.g., https://example.com)" required>
+            <button type="submit">Shorten URL</button>
+        </form>
+        <div id="result" style="display: none;">
+            <p>🌐 Your short link: <a id="shortUrl" href="#" target="_blank"></a></p>
+            <button id="copyBtn">Copy</button>
+        </div>
+        <p id="error" style="color: red; display: none;"></p>
+    </div>
+
+    <script>
+        document.getElementById('shortenForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const longUrl = document.getElementById('longUrl').value;
+            const errorEl = document.getElementById('error');
+            const resultEl = document.getElementById('result');
+
+            errorEl.style.display = 'none';
+            resultEl.style.display = 'none';
+
+            try {
+                const res = await fetch('/shorten', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url: longUrl})
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('shortUrl').textContent = data.short_url;
+                    document.getElementById('shortUrl').href = data.short_url;
+                    resultEl.style.display = 'block';
+                } else {
+                    errorEl.textContent = data.error;
+                    errorEl.style.display = 'block';
+                }
+            } catch (err) {
+                errorEl.textContent = 'Error: ' + err.message;
+                errorEl.style.display = 'block';
+            }
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const shortUrl = document.getElementById('shortUrl').href;
+            navigator.clipboard.writeText(shortUrl).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const oldText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = oldText; }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
